@@ -103,7 +103,9 @@ export default function AdminUsers() {
       case 'provider':
         return <Badge className="bg-blue-100 text-blue-800">Prestataire</Badge>;
       case 'user':
-        return <Badge className="bg-green-100 text-green-800">Utilisateur</Badge>;
+      case 'client':
+      case 'guest':
+        return <Badge className="bg-green-100 text-green-800">Client</Badge>;
       case 'admin':
         return <Badge className="bg-red-100 text-red-800">Admin</Badge>;
       default:

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { AdminGuard } from '@/components/auth/AuthGuard';
 import AdminOverview from '@/components/admin/AdminOverview';
 import AdminReservations from '@/components/admin/AdminReservations';
 import AdminListings from '@/components/admin/AdminListings';
@@ -45,8 +46,10 @@ export default function AdminDashboard() {
   };
 
   return (
-    <AdminLayout activeSection={activeSection} setActiveSection={setActiveSection}>
-      {renderContent()}
-    </AdminLayout>
+    <AdminGuard>
+      <AdminLayout activeSection={activeSection} setActiveSection={setActiveSection}>
+        {renderContent()}
+      </AdminLayout>
+    </AdminGuard>
   );
 }

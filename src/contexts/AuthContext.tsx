@@ -19,7 +19,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (userData: any) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   isAuthenticated: boolean;
 }
 
@@ -87,26 +87,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    setLoading(true);
-    try {
-      // Call logout API first
-      await authService.logout();
-    } catch (error) {
-      console.error('Logout API error:', error);
-    } finally {
-      // Always clear local state regardless of API success
-      setUser(null);
-      
-      // Clear all storage
-      localStorage.removeItem('token');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
-      sessionStorage.removeItem('token');
-      sessionStorage.removeItem('refreshToken');
-      sessionStorage.removeItem('user');
-      
-      setLoading(false);
-    }
+    // Clear the session immediately (storage + state), then notify the server.
+    setUser(null);
+    await authService.logout();
   };
 
   const isAuthenticated = !!user;

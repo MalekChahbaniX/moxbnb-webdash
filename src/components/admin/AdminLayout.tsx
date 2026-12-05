@@ -82,7 +82,7 @@ export default function AdminLayout({ children, activeSection, setActiveSection 
         <Button
           variant="outline"
           className="w-full justify-start"
-          onClick={() => { logout(); window.location.href = '/'; }}
+          onClick={async () => { await logout(); window.location.href = '/'; }}
         >
           <LogOut className="h-4 w-4 mr-2" />
           {t('auth.logout')}

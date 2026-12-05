@@ -116,21 +116,22 @@ export const authService = {
     }
   },
 
-  // Logout user
+  // Logout user.
+  // The local session is cleared FIRST, synchronously: even if the page
+  // navigates away right after (e.g. admin "Logout" button), the user is
+  // really logged out. The server is then notified in the background.
   async logout(): Promise<void> {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    ['token', 'refreshToken', 'user'].forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+    if (!token) return;
     try {
-      await api.post('/auth/logout');
+      await api.post('/auth/logout', {}, { headers: { Authorization: `Bearer ${token}` } });
     } catch (error) {
-      // Continue with logout even if API call fails
+      // The local session is already cleared: a failed API call is not blocking.
       console.error('Logout API call failed:', error);
-    } finally {
-      // Clear local storage
-      localStorage.removeItem('token');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
-      sessionStorage.removeItem('token');
-      sessionStorage.removeItem('refreshToken');
-      sessionStorage.removeItem('user');
     }
   },
 

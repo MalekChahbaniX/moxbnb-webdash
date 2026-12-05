@@ -103,7 +103,10 @@ function BookingConfirmContent() {
       setCouponQuote(response.data.data);
     } catch (couponValidationError: any) {
       setCouponQuote(null);
-      setCouponError(couponValidationError?.response?.data?.error || 'Ce code promo ne peut pas être utilisé.');
+      const errorCode = couponValidationError?.response?.data?.code;
+      setCouponError(errorCode === 'OFFER_PROMOTION_BETTER'
+        ? 'La promotion actuelle de cette offre est déjà plus avantageuse que ce code.'
+        : 'Ce code promo est invalide, expiré, suspendu ou déjà utilisé.');
     } finally {
       setIsCheckingCoupon(false);
     }

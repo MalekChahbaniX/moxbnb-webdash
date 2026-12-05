@@ -250,35 +250,24 @@ export async function updateUserRole(id: string, role: string) {
 
 // ==================== REVIEWS ====================
 
-export async function getFlaggedReviews(page = 1, limit = 10) {
+export async function getFlaggedReviews(page = 1, limit = 100, status = 'all') {
   try {
-    const response = await api.get(`/admin/reviews/flagged?page=${page}&limit=${limit}`);
+    const response = await api.get(`/admin/reviews/flagged?status=${status}&page=${page}&limit=${limit}`);
     return response.data;
   } catch (error: any) {
-    // If it's a 403 error, return fallback data instead of error
-    if (error.response?.status === 403) {
-      return { success: true, data: [] };
-    }
-    return { success: false, error: error.message };
+    return { success: false, error: error.response?.data?.message || error.message };
   }
 }
 
+// Throws on failure, so the page only shows the new status once the server saved it.
 export async function approveReview(id: string) {
-  try {
-    const response = await api.put(`/admin/reviews/${id}/approve`, {});
-    return response.data;
-  } catch (error: any) {
-    return { success: false, error: error.message };
-  }
+  const response = await api.put(`/admin/reviews/${id}/approve`, {});
+  return response.data;
 }
 
-export async function rejectReview(id: string) {
-  try {
-    const response = await api.put(`/admin/reviews/${id}/reject`, {});
-    return response.data;
-  } catch (error: any) {
-    return { success: false, error: error.message };
-  }
+export async function rejectReview(id: string, reason = '') {
+  const response = await api.put(`/admin/reviews/${id}/reject`, { reason });
+  return response.data;
 }
 
 // ==================== STATISTICS ====================

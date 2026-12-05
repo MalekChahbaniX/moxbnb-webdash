@@ -62,13 +62,7 @@ export default function AdminReviews() {
         setReviews(reviewsData);
         
         // Calculate statistics from reviews data
-        const stats = {
-          flagged: reviewsData.filter((r: any) => r.isFlagged).length,
-          approved: reviewsData.filter((r: any) => r.status === 'approved').length,
-          rejected: reviewsData.filter((r: any) => r.status === 'rejected').length,
-          pending: reviewsData.filter((r: any) => r.status === 'pending').length
-        };
-        setStatistics(stats);
+        setStatistics(computeStats(reviewsData));
         
         // Only set error if it's a real API error, not just empty data
         if (response?.success === false && response?.error) {
@@ -105,21 +99,30 @@ export default function AdminReviews() {
     setShowDetails(true);
   };
 
+  const computeStats = (list: any[]) => ({
+    flagged: list.filter((r: any) => r.isFlagged).length,
+    approved: list.filter((r: any) => r.status === 'approved').length,
+    rejected: list.filter((r: any) => r.status === 'rejected').length,
+    pending: list.filter((r: any) => r.status === 'pending').length
+  });
+
+  // Replace a review with the version the server saved.
+  const applyUpdate = (updated: any) => {
+    const next = reviews.map(r => (r.id === updated.id ? { ...r, ...updated } : r));
+    setReviews(next);
+    setStatistics(computeStats(next));
+  };
+
+  const errorMessage = (err: any, fallback: string) =>
+    err?.response?.data?.message || err?.response?.data?.error || fallback;
+
   const handleApprove = async (id: string) => {
     try {
-      await approveReview(id);
-      setReviews(reviews.map(r => 
-        r.id === id ? { ...r, status: 'approved', isFlagged: false } : r
-      ));
-      setStatistics(prev => ({
-        ...prev,
-        pending: prev.pending - 1,
-        approved: prev.approved + 1,
-        flagged: prev.flagged - 1
-      }));
+      const result = await approveReview(id);
+      applyUpdate(result?.data ?? { id, status: 'approved', isFlagged: false });
     } catch (err: any) {
       console.error('Error approving review:', err);
-      alert('Failed to approve review');
+      alert(errorMessage(err, "L'avis n'a pas pu être approuvé. Réessayez."));
     }
   };
 
@@ -130,22 +133,14 @@ export default function AdminReviews() {
     }
 
     try {
-      await rejectReview(id);
-      setReviews(reviews.map(r => 
-        r.id === id ? { ...r, status: 'rejected', isFlagged: false, rejectionReason: rejectReason } : r
-      ));
-      setStatistics(prev => ({
-        ...prev,
-        pending: prev.pending - 1,
-        rejected: prev.rejected + 1,
-        flagged: prev.flagged - 1
-      }));
+      const result = await rejectReview(id, rejectReason.trim());
+      applyUpdate(result?.data ?? { id, status: 'rejected', isFlagged: false, rejectionReason: rejectReason });
       setShowRejectDialog(false);
       setRejectReason('');
       setSelectedReview(null);
     } catch (err: any) {
       console.error('Error rejecting review:', err);
-      alert('Failed to reject review');
+      alert(errorMessage(err, "L'avis n'a pas pu être rejeté. Réessayez."));
     }
   };
 

@@ -91,7 +91,12 @@ export const authService = {
       
       return response.data;
     } catch (error: any) {
-      const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Registration failed';
+      const data = error.response?.data;
+      const errorMessage =
+        data?.code === 'REGISTRATIONS_CLOSED' ? 'Les inscriptions sont temporairement fermées.'
+        : data?.code === 'PASSWORD_TOO_SHORT' ? `Le mot de passe doit contenir au moins ${data.minLength} caractères.`
+        : data?.code === 'MAINTENANCE' ? data.error
+        : data?.error || data?.message || 'Registration failed';
       throw new Error(errorMessage);
     }
   },
@@ -103,6 +108,34 @@ export const authService = {
     } catch (error: any) {
       const errorMessage = error.response?.data?.error || 'Email verification failed';
       throw new Error(errorMessage);
+    }
+  },
+
+  async forgotPassword(email: string): Promise<AuthResponse> {
+    try {
+      const response = await api.post<AuthResponse>('/auth/forgot-password', { email });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error || "La demande n'a pas pu être envoyée. Réessayez.");
+    }
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<AuthResponse> {
+    try {
+      const response = await api.post<AuthResponse>('/auth/reset-password', { token, newPassword });
+      return response.data;
+    } catch (error: any) {
+      const data = error.response?.data;
+      if (data?.code === 'PASSWORD_TOO_SHORT') {
+        throw new Error(`Le mot de passe doit contenir au moins ${data.minLength} caractères.`);
+      }
+      if (data?.code === 'INVALID_TOKEN') {
+        throw new Error('Ce lien est invalide ou a expiré. Demandez un nouveau lien.');
+      }
+      if (data?.code === 'MAINTENANCE') {
+        throw new Error(data.error);
+      }
+      throw new Error(data?.error || 'Le mot de passe n\'a pas pu être changé.');
     }
   },
 

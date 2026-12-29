@@ -48,10 +48,10 @@ export function ListingHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="border-b bg-sky-50/60">
-      <div className="mx-auto max-w-6xl px-4 pb-6 pt-10">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-[60ch] text-slate-600">{subtitle}</p>}
+    <section>
+      <div className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-12">
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance md:text-[42px] md:leading-[1.1]">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-[60ch] text-muted-foreground md:text-lg">{subtitle}</p>}
         {children && <div className="mt-6 flex flex-col gap-3 md:flex-row">{children}</div>}
       </div>
     </section>
@@ -80,7 +80,7 @@ export function FieldInput({
   return (
     <div className={`relative ${className}`}>
       {withIcon && (
-        <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
       )}
       <input
         type={type}
@@ -90,7 +90,7 @@ export function FieldInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className={`h-12 w-full rounded-2xl border border-slate-200 bg-white pe-10 text-sm shadow-sm placeholder:text-slate-400 focus:border-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-900/20 ${
+        className={`h-12 w-full rounded-full border border-border bg-card pe-10 text-sm font-medium shadow-sm placeholder:font-normal placeholder:text-muted-foreground focus:border-ink focus:outline-none focus:ring-2 focus:ring-coral/25 ${
           withIcon ? 'ps-12' : 'ps-4'
         }`}
       />
@@ -98,7 +98,7 @@ export function FieldInput({
         <button
           onClick={() => onChange('')}
           aria-label="Effacer"
-          className="absolute end-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+          className="absolute end-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -126,7 +126,7 @@ export function SelectField({
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
         aria-label={label}
-        className={`h-12 w-full rounded-2xl border-slate-200 bg-white shadow-sm ${className}`}
+        className={`h-12 w-full rounded-full border-border bg-card px-5 font-medium shadow-sm ${className}`}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
@@ -163,7 +163,7 @@ export function ChipBar({
   trailing?: ReactNode;
 }) {
   return (
-    <div className="sticky top-16 z-30 border-b bg-white/95 backdrop-blur">
+    <div className="sticky top-16 z-30 border-b border-border/70 bg-sand/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
         <div
           className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 py-1"
@@ -177,10 +177,10 @@ export function ChipBar({
                 key={v}
                 onClick={() => onChange(v)}
                 aria-pressed={active}
-                className={`inline-flex flex-shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
+                className={`inline-flex flex-shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                   active
-                    ? 'border-sky-900 bg-sky-900 text-white'
-                    : 'border-slate-200 text-slate-700 hover:border-slate-400'
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-border bg-card text-foreground/80 hover:border-ink/40'
                 }`}
               >
                 {Icon && <Icon className="h-4 w-4" />}
@@ -218,21 +218,21 @@ export function ResultsToolbar({
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-slate-600" aria-live="polite">
+      <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
         {countText}
       </p>
       <div className="flex items-center gap-3">
         {hasFilters && (
           <button
             onClick={onReset}
-            className="text-sm font-medium text-sky-900 underline underline-offset-2"
+            className="text-sm font-bold text-coral-dark underline underline-offset-2"
           >
             {resetLabel}
           </button>
         )}
         {sortOptions && onSort && sort !== undefined && (
           <Select value={sort} onValueChange={onSort}>
-            <SelectTrigger aria-label={sortLabel} className="h-9 w-44 rounded-full border-slate-200">
+            <SelectTrigger aria-label={sortLabel} className="h-10 w-48 rounded-full border-border bg-card font-semibold">
               <SelectValue placeholder={sortLabel} />
             </SelectTrigger>
             <SelectContent>
@@ -361,7 +361,7 @@ export function ListingCard({
           <span className="inline-flex flex-shrink-0 items-center gap-1 text-sm">
             <Star className="h-3.5 w-3.5 fill-ink text-ink" />
             {rating > 0 ? formatRating(rating) : newLabel}
-            {reviews > 0 && <span className="text-slate-500">({reviews})</span>}
+            {reviews > 0 && <span className="text-muted-foreground">({reviews})</span>}
           </span>
         </div>
 
@@ -395,11 +395,11 @@ export function CardSkeletonGrid({ count = 6, cols = 3 }: { count?: number; cols
     <CardGrid cols={cols}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="animate-pulse">
-          <div className="aspect-[4/3] rounded-2xl bg-slate-100" />
-          <div className="mt-3 h-4 w-2/3 rounded bg-slate-100" />
-          <div className="mt-2 h-3 w-1/3 rounded bg-slate-100" />
-          <div className="mt-3 h-3 w-1/2 rounded bg-slate-100" />
-          <div className="mt-3 h-5 w-24 rounded bg-slate-100" />
+          <div className="aspect-[4/3] rounded-2xl bg-secondary" />
+          <div className="mt-3 h-4 w-2/3 rounded bg-secondary" />
+          <div className="mt-2 h-3 w-1/3 rounded bg-secondary" />
+          <div className="mt-3 h-3 w-1/2 rounded bg-secondary" />
+          <div className="mt-3 h-5 w-24 rounded bg-secondary" />
         </div>
       ))}
     </CardGrid>
@@ -417,7 +417,7 @@ export function StateMessage({
 }) {
   return (
     <div className="mx-auto max-w-sm py-20 text-center">
-      <p className="font-medium">{title}</p>
+      <p className="text-lg font-extrabold">{title}</p>
       {text && <p className="mt-1 text-sm text-muted-foreground">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -444,7 +444,7 @@ export function LoadMore({
       <Button variant="outline" size="lg" className="rounded-full px-8" onClick={onClick}>
         {label ?? `Afficher ${next} de plus`}
       </Button>
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-muted-foreground">
         {shown} / {total}
       </p>
     </div>
@@ -488,7 +488,7 @@ export function Pager({
       </Button>
       {pageList(page, totalPages).map((p, i) =>
         p === '…' ? (
-          <span key={`gap-${i}`} className="px-1 text-slate-400" aria-hidden>
+          <span key={`gap-${i}`} className="px-1 text-muted-foreground" aria-hidden>
             …
           </span>
         ) : (
@@ -496,8 +496,8 @@ export function Pager({
             key={p}
             onClick={() => onChange(p)}
             aria-current={p === page ? 'page' : undefined}
-            className={`h-10 min-w-10 rounded-full px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
-              p === page ? 'bg-sky-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+            className={`h-10 min-w-10 rounded-full px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+              p === page ? 'bg-ink text-white' : 'text-slate-700 hover:bg-secondary'
             }`}
           >
             {p}

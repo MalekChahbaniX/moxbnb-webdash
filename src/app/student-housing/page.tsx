@@ -132,7 +132,7 @@ function StudentHousingContent() {
       priceSuffix: perNight,
       altPrice:
         l.pricingType === 'BOTH' && l.monthlyPrice
-          ? `${L('or', 'ou', 'أو')} ${l.monthlyPrice} DT ${perMonth}`
+          ? `${L('or', 'ou', 'أو')} ${l.monthlyPrice} TND ${perMonth}`
           : undefined,
     };
   };
@@ -172,7 +172,7 @@ function StudentHousingContent() {
           withIcon={false}
           value={maxPriceInput}
           onChange={setMaxPriceInput}
-          placeholder={L('Max price (DT)', 'Prix max (DT)', 'السعر الأقصى (DT)')}
+          placeholder={L('Max price (TND)', 'Prix max (TND)', 'السعر الأقصى (TND)')}
           label={L('Max price', 'Prix maximum', 'السعر الأقصى')}
         />
       </ListingHero>

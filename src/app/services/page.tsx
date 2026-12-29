@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/moxbnb/Header';
 import Footer from '@/components/moxbnb/Footer';
+import { categoryLabel, formatDuration } from '@/lib/offerLabels';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import LoginRequiredDialog from '@/components/moxbnb/LoginRequiredDialog';
@@ -92,11 +93,11 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
 
   return (
     <article className="group">
-      <div className="relative overflow-hidden rounded-2xl bg-slate-100">
+      <div className="relative overflow-hidden rounded-3xl bg-secondary">
         <Link
           href={`/services/${service.id}`}
           aria-label={service.title}
-          className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 rounded-2xl"
+          className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-3xl"
         >
           <img
             src={service.image}
@@ -108,7 +109,7 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
           />
         </Link>
 
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-sky-900 shadow-sm">
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-ink shadow-sm">
           {service.type}
         </span>
 
@@ -117,9 +118,9 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
           disabled={authLoading}
           aria-pressed={fav}
           aria-label={fav ? 'Retirer des favoris' : 'Enregistrer'}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
         >
-          <Heart className={`h-4 w-4 ${fav ? 'fill-rose-600 text-rose-600' : 'text-slate-700'}`} />
+          <Heart className={`h-4 w-4 ${fav ? 'fill-coral text-coral' : 'text-slate-700'}`} />
         </button>
         <LoginRequiredDialog open={loginPromptOpen} onOpenChange={setLoginPromptOpen} />
 
@@ -132,11 +133,11 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
 
       <Link href={`/services/${service.id}`} className="mt-3 block">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 font-semibold text-slate-900 group-hover:underline underline-offset-2">
+          <h3 className="line-clamp-1 font-bold text-ink group-hover:underline underline-offset-2">
             {service.title}
           </h3>
           <span className="inline-flex flex-shrink-0 items-center gap-1 text-sm">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <Star className="h-3.5 w-3.5 fill-ink text-ink" />
             {service.rating > 0 ? service.rating.toFixed(1) : 'Nouveau'}
             {service.reviews > 0 && <span className="text-slate-500">({service.reviews})</span>}
           </span>
@@ -156,7 +157,7 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
         </p>
 
         <p className="mt-2 text-slate-900">
-          <span className="text-lg font-semibold">{service.price} DT</span>
+          <span className="text-lg font-extrabold">{service.price} TND</span>
           <span className="text-sm text-slate-500"> / prestation</span>
         </p>
       </Link>
@@ -167,7 +168,7 @@ function ServiceListingCard({ service }: { service: ServiceItem }) {
 function CardSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="aspect-[4/3] rounded-2xl bg-slate-100" />
+      <div className="aspect-[4/3] rounded-3xl bg-secondary" />
       <div className="mt-3 h-4 w-2/3 rounded bg-slate-100" />
       <div className="mt-2 h-3 w-1/3 rounded bg-slate-100" />
       <div className="mt-3 h-3 w-1/2 rounded bg-slate-100" />
@@ -224,11 +225,10 @@ export default function ServicesPage() {
               serviceTypeOptions.find(
                 (option) => option.value === service.type || option.value === service.category
               )?.label ||
-              service.type ||
-              service.category ||
+              categoryLabel(service.type || service.category) ||
               'Service',
             location: service.location || service.address || service.city || 'Lieu non spécifié',
-            duration: service.duration || 'Durée non précisée',
+            duration: formatDuration(service.duration) || 'Durée non précisée',
             price: Number(service.price) || 0,
             rating: Number(service.rating) || 0,
             reviews: Number(service.reviewsCount) || 0,
@@ -283,7 +283,7 @@ export default function ServicesPage() {
       <Header />
 
       {/* ---------- hero + search ---------- */}
-      <section className="border-b bg-sky-50/60">
+      <section className="border-b bg-sand">
         <div className="mx-auto max-w-6xl px-4 pb-6 pt-10">
           <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
             Des professionnels à votre porte, pendant votre séjour
@@ -302,7 +302,7 @@ export default function ServicesPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Un service, un prestataire, un lieu"
                 aria-label="Rechercher un service"
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-10 text-sm shadow-sm placeholder:text-slate-400 focus:border-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-900/20"
+                className="h-12 w-full rounded-full border border-border bg-card font-medium pl-12 pr-10 text-sm shadow-sm placeholder:text-slate-400 focus:border-ink focus:outline-none focus:ring-2 focus:ring-coral/25"
               />
               {searchTerm && (
                 <button
@@ -349,9 +349,9 @@ export default function ServicesPage() {
                   key={value}
                   onClick={() => setSelectedType(value)}
                   aria-pressed={active}
-                  className={`inline-flex flex-shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
+                  className={`inline-flex flex-shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                     active
-                      ? 'border-sky-900 bg-sky-900 text-white'
+                      ? 'border-ink bg-ink text-white'
                       : 'border-slate-200 text-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -367,8 +367,8 @@ export default function ServicesPage() {
               role="switch"
               aria-checked={onlyAvailable}
               onClick={() => setOnlyAvailable(!onlyAvailable)}
-              className={`relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
-                onlyAvailable ? 'bg-sky-900' : 'bg-slate-300'
+              className={`relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+                onlyAvailable ? 'bg-ink' : 'bg-slate-300'
               }`}
             >
               <span
@@ -400,7 +400,7 @@ export default function ServicesPage() {
               aria-pressed={onlyAvailable}
               className={`rounded-full border px-3 py-1.5 text-sm md:hidden ${
                 onlyAvailable
-                  ? 'border-sky-900 bg-sky-50 text-sky-900'
+                  ? 'border-ink bg-coral-soft text-ink'
                   : 'border-slate-200 text-slate-700'
               }`}
             >
@@ -410,7 +410,7 @@ export default function ServicesPage() {
             {hasFilters && (
               <button
                 onClick={resetFilters}
-                className="text-sm font-medium text-sky-900 underline underline-offset-2"
+                className="text-sm font-medium text-ink underline underline-offset-2"
               >
                 Réinitialiser
               </button>

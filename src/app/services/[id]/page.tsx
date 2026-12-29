@@ -25,6 +25,9 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import Header from '@/components/moxbnb/Header';
+import Footer from '@/components/moxbnb/Footer';
+import { categoryLabel, formatDuration } from '@/lib/offerLabels';
 import { useAuth } from '@/contexts/AuthContext';
 import ContactHostModal from '@/components/moxbnb/ContactHostModal';
 import LoginRequiredDialog from '@/components/moxbnb/LoginRequiredDialog';
@@ -37,6 +40,7 @@ const reviewsCount = (s: any): number =>
   Array.isArray(s?.reviews) ? s.reviews.length : Number(s?.reviews) || 0;
 
 export default function ServiceDetail() {
+  const [linkCopied, setLinkCopied] = useState(false);
   const params = useParams();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -148,7 +152,8 @@ export default function ServiceDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-sand">
+        <Header />
         <div className="mx-auto max-w-6xl px-4 py-8 animate-pulse">
           <div className="h-8 w-1/2 rounded-lg bg-slate-100 mb-6" />
           <div className="h-[420px] rounded-3xl bg-slate-100 mb-8" />
@@ -167,13 +172,16 @@ export default function ServiceDetail() {
 
   if (error || !service) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-4">
+      <div className="min-h-screen bg-sand">
+        <Header />
+        <div className="flex min-h-[70vh] items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <p className="text-slate-900 font-medium mb-1">{error || 'Service introuvable'}</p>
           <p className="text-sm text-slate-500 mb-5">
             Vérifiez votre connexion ou revenez à la liste des services.
           </p>
           <Button onClick={() => router.back()}>Retour</Button>
+        </div>
         </div>
       </div>
     );
@@ -183,10 +191,14 @@ export default function ServiceDetail() {
   const price = Number(service.price) || 0;
   const rating = service.rating ? Number(service.rating).toFixed(1) : null;
   const nReviews = reviewsCount(service);
-  const provider = service.provider || {};
-  const providerName = provider.name || 'Prestataire';
+  const provider = service.provider || service.providerId || {};
+  const providerName =
+    provider.name ||
+    [provider.firstName, provider.lastName].filter(Boolean).join(' ') ||
+    'Prestataire';
   const included: string[] = service.servicesIncluded || [];
-  const available = Boolean(service.available);
+  // Only an explicit false means unavailable: services created without the flag are bookable.
+  const available = (service.isAvailable ?? service.available) !== false;
   const dateLabel = format(selectedDate, 'EEEE d MMMM', { locale: fr });
 
   const handleBooking = () => {
@@ -202,29 +214,44 @@ export default function ServiceDetail() {
   };
 
   const facts = [
-    service.duration && { icon: Clock, label: service.duration },
+    service.duration && { icon: Clock, label: formatDuration(service.duration) },
     (service.city || service.location) && {
       icon: MapPin,
       label: service.city || service.location,
     },
   ].filter(Boolean) as { icon: any; label: string }[];
 
+  const shareOffer = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 2000);
+      }
+    } catch {
+      /* closed by the user */
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-sand text-ink">
+      <Header />
       {/* ---------- top bar ---------- */}
       <header className="mx-auto max-w-6xl px-4 pt-5 pb-4">
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={() => router.back()}
-            className="inline-flex items-center gap-1 rounded-full py-1.5 pr-3 pl-2 text-sm text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+            className="inline-flex items-center gap-1 rounded-full py-1.5 pr-3 pl-2 text-sm text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
           >
             <ChevronLeft className="h-4 w-4" />
             Retour
           </button>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" className="rounded-full gap-2">
+            <Button variant="ghost" size="sm" className="rounded-full gap-2" onClick={shareOffer}>
               <Share2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Partager</span>
+              <span className="hidden sm:inline">{linkCopied ? 'Lien copié' : 'Partager'}</span>
             </Button>
             <Button
               variant="ghost"
@@ -234,19 +261,19 @@ export default function ServiceDetail() {
               disabled={authLoading}
               aria-pressed={isFavorite}
             >
-              <Heart className={`h-4 w-4 ${isFavorite ? 'fill-rose-600 text-rose-600' : ''}`} />
+              <Heart className={`h-4 w-4 ${isFavorite ? 'fill-coral text-coral' : ''}`} />
               <span className="hidden sm:inline">{isFavorite ? 'Enregistré' : 'Enregistrer'}</span>
             </Button>
           </div>
         </div>
         <LoginRequiredDialog open={loginPromptOpen} onOpenChange={setLoginPromptOpen} />
 
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-balance">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-balance">
           {service.title}
         </h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
           <span className="inline-flex items-center gap-1">
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <Star className="h-4 w-4 fill-ink text-ink" />
             {rating ? (
               <>
                 <b className="text-slate-900">{rating}</b>
@@ -257,8 +284,8 @@ export default function ServiceDetail() {
             )}
           </span>
           {service.type && (
-            <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-900">
-              {service.type}
+            <span className="rounded-full bg-coral-soft px-2.5 py-0.5 text-xs font-medium text-ink">
+              {categoryLabel(service.type)}
             </span>
           )}
           <span
@@ -321,11 +348,13 @@ export default function ServiceDetail() {
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           </button>
-          {images.slice(1, 5).map((src, i) => (
+          {images.slice(1, 5).map((src, i, side) => (
             <button
               key={i}
               onClick={() => setLightbox(i + 1)}
-              className="group overflow-hidden"
+              className={`group overflow-hidden ${
+                side.length === 1 ? 'col-span-2 row-span-2' : side.length === 2 || (side.length === 3 && i === 2) ? 'col-span-2' : ''
+              }`}
               aria-label={`Ouvrir la photo ${i + 2}`}
             >
               <img
@@ -338,7 +367,7 @@ export default function ServiceDetail() {
           {images.length > 1 && (
             <button
               onClick={() => setLightbox(0)}
-              className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md hover:bg-slate-50"
+              className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold shadow-md hover:bg-secondary"
             >
               <Grid2x2 className="h-4 w-4" />
               Voir les {images.length} photos
@@ -353,11 +382,11 @@ export default function ServiceDetail() {
           {/* facts + provider */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-8">
             <div>
-              <h2 className="text-xl font-semibold">Proposé par {providerName}</h2>
+              <h2 className="text-xl font-extrabold">Proposé par {providerName}</h2>
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                 {facts.map(({ icon: Icon, label }, i) => (
                   <li key={i} className="inline-flex items-center gap-2">
-                    <Icon className="h-4 w-4 text-sky-900" />
+                    <Icon className="h-4 w-4 text-ink" />
                     {label}
                   </li>
                 ))}
@@ -365,12 +394,12 @@ export default function ServiceDetail() {
             </div>
             <div className="flex items-center gap-3">
               {provider.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-900">
+                <span className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-3 py-1 text-xs font-medium text-ink">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Prestataire vérifié
                 </span>
               )}
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-900 text-white font-semibold">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white font-semibold">
                 {providerName.charAt(0).toUpperCase()}
               </div>
             </div>
@@ -378,7 +407,7 @@ export default function ServiceDetail() {
 
           {/* about */}
           <section>
-            <h2 className="text-xl font-semibold mb-3">À propos de ce service</h2>
+            <h2 className="text-xl font-extrabold mb-3">À propos de ce service</h2>
             <p className="max-w-[65ch] leading-relaxed text-slate-600">
               {service.description || "Le prestataire n'a pas encore ajouté de description."}
             </p>
@@ -387,7 +416,7 @@ export default function ServiceDetail() {
           {/* included */}
           {included.length > 0 && (
             <section>
-              <h2 className="text-xl font-semibold mb-4">Ce qui est inclus</h2>
+              <h2 className="text-xl font-extrabold mb-4">Ce qui est inclus</h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {included.map((item, i) => (
                   <li
@@ -407,7 +436,7 @@ export default function ServiceDetail() {
           {/* menu: selectable, synced with the booking card */}
           {menuOptions.length > 0 && (
             <section>
-              <h2 className="text-xl font-semibold mb-1">Options de menu</h2>
+              <h2 className="text-xl font-extrabold mb-1">Options de menu</h2>
               <p className="mb-4 text-sm text-slate-500">
                 Votre choix est repris dans la réservation.
               </p>
@@ -420,15 +449,15 @@ export default function ServiceDetail() {
                       role="radio"
                       aria-checked={active}
                       onClick={() => setMenu(option)}
-                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
+                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                         active
-                          ? 'border-sky-900 bg-sky-50'
+                          ? 'border-ink bg-coral-soft'
                           : 'border-slate-200 hover:border-slate-400'
                       }`}
                     >
                       <span
                         className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${
-                          active ? 'bg-sky-900 text-white' : 'bg-slate-100 text-slate-600'
+                          active ? 'bg-ink text-white' : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {active ? <Check className="h-4 w-4" /> : <UtensilsCrossed className="h-4 w-4" />}
@@ -444,9 +473,9 @@ export default function ServiceDetail() {
           {/* location */}
           {(service.location || service.city) && (
             <section>
-              <h2 className="text-xl font-semibold mb-3">Localisation</h2>
+              <h2 className="text-xl font-extrabold mb-3">Localisation</h2>
               <p className="inline-flex items-center gap-2 text-slate-600">
-                <MapPin className="h-5 w-5 text-sky-900" />
+                <MapPin className="h-5 w-5 text-ink" />
                 {[service.location, service.city]
                   .filter((v, i, a) => v && a.indexOf(v) === i)
                   .join(', ')}
@@ -455,9 +484,9 @@ export default function ServiceDetail() {
           )}
 
           {/* provider */}
-          <section className="rounded-2xl bg-sky-50 p-6">
+          <section className="rounded-3xl border border-border bg-card p-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-900 text-lg font-semibold text-white">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-lg font-semibold text-white">
                 {providerName.charAt(0).toUpperCase()}
               </div>
               <div>
@@ -524,12 +553,12 @@ export default function ServiceDetail() {
             </button>
             <div className="flex items-baseline justify-between">
               <p>
-                <span className="text-3xl font-semibold tracking-tight">{price} DT</span>
+                <span className="text-3xl font-extrabold tracking-tight">{price} TND</span>
                 <span className="text-sm text-slate-500"> / prestation</span>
               </p>
               {rating && (
                 <span className="inline-flex items-center gap-1 text-sm">
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  <Star className="h-4 w-4 fill-ink text-ink" />
                   {rating}
                 </span>
               )}
@@ -542,7 +571,7 @@ export default function ServiceDetail() {
               </p>
             )}
 
-            <fieldset disabled={!available} className={available ? '' : 'opacity-50'}>
+            <fieldset disabled={!available} className={`min-w-0 ${available ? '' : 'opacity-50'}`}>
               {/* date strip */}
               <div className="mt-5">
                 <p className="mb-2 text-sm font-medium capitalize">{dateLabel}</p>
@@ -559,17 +588,17 @@ export default function ServiceDetail() {
                         role="option"
                         aria-selected={active}
                         onClick={() => setSelectedDate(d)}
-                        className={`flex w-14 flex-shrink-0 snap-start flex-col items-center rounded-2xl border px-2 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
+                        className={`flex w-14 flex-shrink-0 snap-start flex-col items-center rounded-2xl border px-2 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                           active
-                            ? 'border-sky-900 bg-sky-900 text-white'
+                            ? 'border-ink bg-ink text-white'
                             : 'border-slate-200 hover:border-slate-400'
                         }`}
                       >
-                        <span className={`text-xs ${active ? 'text-sky-100' : 'text-slate-500'}`}>
+                        <span className={`text-xs ${active ? 'text-white/70' : 'text-slate-500'}`}>
                           {format(d, 'EEE', { locale: fr })}
                         </span>
                         <span className="text-lg font-semibold leading-tight">{format(d, 'd')}</span>
-                        <span className={`text-xs ${active ? 'text-sky-100' : 'text-slate-500'}`}>
+                        <span className={`text-xs ${active ? 'text-white/70' : 'text-slate-500'}`}>
                           {format(d, 'MMM', { locale: fr })}
                         </span>
                       </button>
@@ -587,9 +616,9 @@ export default function ServiceDetail() {
                       key={p}
                       onClick={() => setPeriod(p)}
                       aria-pressed={active}
-                      className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${
+                      className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                         active
-                          ? 'border-sky-900 bg-sky-50 text-sky-900'
+                          ? 'border-ink bg-coral-soft text-ink'
                           : 'border-slate-200 text-slate-700 hover:border-slate-400'
                       }`}
                     >
@@ -633,7 +662,7 @@ export default function ServiceDetail() {
                   <button
                     type="button"
                     onClick={() => setIsContactModalOpen(true)}
-                    className="font-medium text-sky-900 underline underline-offset-2"
+                    className="font-medium text-ink underline underline-offset-2"
                   >
                     Contactez le prestataire
                   </button>
@@ -655,9 +684,9 @@ export default function ServiceDetail() {
                 size="lg"
                 onClick={handleBooking}
                 disabled={!period}
-                className="mt-5 h-12 w-full rounded-2xl bg-rose-600 text-base hover:bg-rose-700"
+                className="mt-5 h-12 w-full rounded-2xl bg-coral text-base hover:bg-coral-dark"
               >
-                Réserver · {price} DT
+                Réserver · {price} TND
               </Button>
             ) : (
               <Button size="lg" disabled className="mt-5 h-12 w-full rounded-2xl text-base">
@@ -678,7 +707,7 @@ export default function ServiceDetail() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <div>
             <p className="font-semibold">
-              {price} DT <span className="text-sm font-normal text-slate-500">/ prestation</span>
+              {price} TND <span className="text-sm font-normal text-slate-500">/ prestation</span>
             </p>
             <p className="text-xs capitalize text-slate-500">
               {available
@@ -687,7 +716,7 @@ export default function ServiceDetail() {
             </p>
           </div>
           <Button
-            className="rounded-xl bg-rose-600 px-6 hover:bg-rose-700"
+            className="rounded-xl bg-coral px-6 hover:bg-coral-dark"
             onClick={() => setSheetOpen(true)}
           >
             {available ? 'Réserver' : 'Détails'}
@@ -757,6 +786,7 @@ export default function ServiceDetail() {
         propertyTitle={service.title}
         userId={user?.id}
       />
+      <Footer />
     </div>
   );
 }

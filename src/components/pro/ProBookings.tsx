@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { fetchHostBookings, resolveMediaUrl, updateHostBookingStatus } from '@/services/hostService';
+import { fetchAllHostBookings, resolveMediaUrl, updateHostBookingStatus } from '@/services/hostService';
 import { cn } from '@/lib/utils';
 import { Avatar, Booking, day, money, toBooking } from './ProDashboard';
 import type { ProRole } from './ProShell';
@@ -86,8 +86,8 @@ export function ProBookings({ role }: { role: ProRole }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { items } = await fetchHostBookings({ limit: 200 });
-      setBookings((items || []).map(toBooking).filter((b) => b.id));
+      const items = await fetchAllHostBookings();
+      setBookings(items.map(toBooking).filter((b) => b.id));
       setError(null);
     } catch (e: any) {
       setError(e?.message || 'Impossible de charger les réservations.');

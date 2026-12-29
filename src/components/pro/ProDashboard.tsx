@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { fetchHostBookings, fetchHostDashboard, resolveMediaUrl, updateHostBookingStatus } from '@/services/hostService';
+import { fetchAllHostBookings, fetchHostDashboard, resolveMediaUrl, updateHostBookingStatus } from '@/services/hostService';
 import { fetchProviderDashboard } from '@/services/providerService';
 import { cn } from '@/lib/utils';
 import type { ProRole } from './ProShell';
@@ -114,7 +114,7 @@ export function ProDashboard({ role }: { role: ProRole }) {
   const load = useCallback(async () => {
     const [dash, list] = await Promise.allSettled([
       role === 'host' ? fetchHostDashboard() : fetchProviderDashboard(),
-      fetchHostBookings({ limit: 100 }),
+      fetchAllHostBookings(),
     ]);
     if (dash.status === 'fulfilled') {
       const d: any = dash.value || {};
@@ -126,7 +126,7 @@ export function ProDashboard({ role }: { role: ProRole }) {
         setOffers(items.slice(0, 4).map((s: any) => ({ id: String(s._id || s.id), title: s.title, image: s.images?.[0], status: s.status === 'PUBLISHED' ? 'active' : 'pending', rating: s.rating?.average ?? s.averageRating })));
       }
     }
-    if (list.status === 'fulfilled') setBookings((list.value.items || []).map(toBooking).filter((b) => b.id));
+    if (list.status === 'fulfilled') setBookings(list.value.map(toBooking).filter((b) => b.id));
     setFailed(dash.status === 'rejected' || list.status === 'rejected');
     setLoading(false);
   }, [role]);

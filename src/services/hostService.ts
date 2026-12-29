@@ -62,6 +62,17 @@ export async function fetchHostBookings(params?: { status?: string; page?: numbe
   return { items: data.data as any[], pagination: data.pagination };
 }
 
+/** Every booking of the pro: the API returns at most 100 per page. */
+export async function fetchAllHostBookings(maxPages = 20) {
+  const all: any[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const { items, pagination } = await fetchHostBookings({ page, limit: 100 });
+    all.push(...(items || []));
+    if (!pagination?.hasNext) break;
+  }
+  return all;
+}
+
 const STATUS_MAP: Record<string, string> = {
   pending: 'PENDING',
   confirmed: 'CONFIRMED',

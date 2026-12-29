@@ -13,7 +13,7 @@ import { fetchProviderDashboard } from '@/services/providerService';
 import { cn } from '@/lib/utils';
 import type { ProRole } from './ProShell';
 
-type Booking = {
+export type Booking = {
   id: string;
   status: string;
   kind: 'listing' | 'experience' | 'service';
@@ -24,16 +24,18 @@ type Booking = {
   start?: Date;
   end?: Date;
   createdAt: Date;
-  client: { id?: string; name: string; avatar?: string };
+  client: { id?: string; name: string; avatar?: string; email?: string; phone?: string };
+  notes?: string;
+  paid: boolean;
 };
 
-const toDate = (v: unknown) => {
+export const toDate = (v: unknown) => {
   if (!v) return undefined;
   const d = new Date(String(v));
   return isNaN(d.getTime()) ? undefined : d;
 };
 
-function toBooking(raw: any): Booking {
+export function toBooking(raw: any): Booking {
   const offer = raw?.listingId || raw?.experienceId || raw?.serviceId || {};
   const guest = raw?.userId && typeof raw.userId === 'object' ? raw.userId : {};
   return {
@@ -51,13 +53,18 @@ function toBooking(raw: any): Booking {
       id: guest?._id ? String(guest._id) : undefined,
       name: [guest?.firstName, guest?.lastName].filter(Boolean).join(' ').trim() || 'Client',
       avatar: guest?.avatar,
+      email: guest?.email || undefined,
+      phone: guest?.phone || undefined,
     },
+    // Seed bookings carry a marker text: not a real request.
+    notes: /^Moxbnb review seed\b/.test(raw?.specialRequests || '') ? undefined : raw?.specialRequests || undefined,
+    paid: String(raw?.paymentStatus || '').toUpperCase() === 'COMPLETED',
   };
 }
 
 const earns = (b: Booking) => b.status !== 'cancelled' && b.status !== 'refunded';
-const money = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} TND`;
-const day = (d?: Date) => (d ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '') : '');
+export const money = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} TND`;
+export const day = (d?: Date) => (d ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '') : '');
 
 function lastMonths(bookings: Booking[], count: number) {
   const now = new Date();
@@ -77,7 +84,7 @@ function lastMonths(bookings: Booking[], count: number) {
   return rows;
 }
 
-function Avatar({ name, src, size = 44 }: { name: string; src?: string; size?: number }) {
+export function Avatar({ name, src, size = 44 }: { name: string; src?: string; size?: number }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={resolveMediaUrl(src)} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />;

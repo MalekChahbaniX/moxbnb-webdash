@@ -12,14 +12,14 @@ const benefits = [
 
 export default function HostCTASection() {
   return (
-    <section className="bg-white px-4 pb-16 md:pb-20">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-sky-900 text-white">
+    <section className="px-4 py-10 md:py-14">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-ink text-white">
         <div className="grid lg:grid-cols-2">
           <div className="p-8 md:p-12">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-              Devenez hôte sur Moxbnb
+            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-4xl">
+              Devenez hôte sur MoxBNB
             </h2>
-            <p className="mt-4 max-w-[50ch] text-sky-100">
+            <p className="mt-4 max-w-[50ch] text-white/70">
               Gagnez un revenu supplémentaire en proposant votre logement, vos expériences ou vos
               services professionnels sur notre plateforme.
             </p>
@@ -27,12 +27,12 @@ export default function HostCTASection() {
             <ul className="mt-8 grid gap-5 sm:grid-cols-2">
               {benefits.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10">
+                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-coral/15 text-coral">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span>
-                    <span className="block font-medium">{title}</span>
-                    <span className="block text-sm text-sky-100/80">{text}</span>
+                    <span className="block font-bold">{title}</span>
+                    <span className="block text-sm text-white/60">{text}</span>
                   </span>
                 </li>
               ))}
@@ -40,7 +40,7 @@ export default function HostCTASection() {
 
             <Link
               href="/signup/host"
-              className="mt-10 inline-flex h-12 items-center rounded-full bg-rose-600 px-8 text-sm font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-900"
+              className="mt-10 inline-flex h-12 items-center rounded-full bg-coral px-8 text-[15px] font-bold text-white transition-colors hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
             >
               Commencer à accueillir
             </Link>

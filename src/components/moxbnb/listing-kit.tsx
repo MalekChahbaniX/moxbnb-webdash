@@ -313,11 +313,11 @@ export function ListingCard({
 
   return (
     <article className="group">
-      <div className="relative overflow-hidden rounded-2xl bg-slate-100">
+      <div className="relative overflow-hidden rounded-3xl bg-secondary">
         <Link
           href={href}
           aria-label={title}
-          className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+          className="block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
         >
           <img
             src={image}
@@ -330,7 +330,7 @@ export function ListingCard({
         </Link>
 
         {badge && (
-          <span className="pointer-events-none absolute start-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-sky-900 shadow-sm">
+          <span className="pointer-events-none absolute start-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink shadow-sm">
             {badge}
           </span>
         )}
@@ -340,9 +340,9 @@ export function ListingCard({
           disabled={authLoading}
           aria-pressed={fav}
           aria-label={fav ? 'Retirer des favoris' : 'Enregistrer'}
-          className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+          className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors hover:scale-110 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
         >
-          <Heart className={`h-4 w-4 ${fav ? 'fill-rose-600 text-rose-600' : 'text-slate-700'}`} />
+          <Heart className={`h-4 w-4 ${fav ? 'fill-coral text-coral' : 'text-slate-700'}`} />
         </button>
         <LoginRequiredDialog open={loginPromptOpen} onOpenChange={setLoginPromptOpen} />
 
@@ -355,20 +355,20 @@ export function ListingCard({
 
       <Link href={href} className="mt-3 block">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 font-semibold text-slate-900 underline-offset-2 group-hover:underline">
+          <h3 className="line-clamp-1 font-bold text-ink underline-offset-2 group-hover:underline">
             {title}
           </h3>
           <span className="inline-flex flex-shrink-0 items-center gap-1 text-sm">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <Star className="h-3.5 w-3.5 fill-ink text-ink" />
             {rating > 0 ? formatRating(rating) : newLabel}
             {reviews > 0 && <span className="text-slate-500">({reviews})</span>}
           </span>
         </div>
 
-        {subtitle && <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
 
         {meta.length > 0 && (
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {meta.map(({ icon: Icon, text }, i) => (
               <span key={i} className="inline-flex items-center gap-1">
                 <Icon className="h-3.5 w-3.5" />
@@ -379,9 +379,9 @@ export function ListingCard({
         )}
 
         <p className="mt-2 text-slate-900">
-          <span className="text-lg font-semibold">{price} DT</span>
-          <span className="text-sm text-slate-500"> {priceSuffix}</span>
-          {altPrice && <span className="block text-sm text-slate-500">{altPrice}</span>}
+          <span className="text-lg font-extrabold">{price} TND</span>
+          <span className="text-sm text-muted-foreground"> {priceSuffix}</span>
+          {altPrice && <span className="block text-sm text-muted-foreground">{altPrice}</span>}
         </p>
       </Link>
     </article>
@@ -418,7 +418,7 @@ export function StateMessage({
   return (
     <div className="mx-auto max-w-sm py-20 text-center">
       <p className="font-medium">{title}</p>
-      {text && <p className="mt-1 text-sm text-slate-500">{text}</p>}
+      {text && <p className="mt-1 text-sm text-muted-foreground">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

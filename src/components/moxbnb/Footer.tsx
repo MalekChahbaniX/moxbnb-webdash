@@ -27,10 +27,10 @@ export default function Footer() {
   };
 
   const linkCls =
-    'text-slate-600 underline-offset-4 hover:text-sky-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 rounded-sm';
+    'text-slate-600 underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-sm';
 
   return (
-    <footer className="mt-auto border-t bg-slate-50">
+    <footer className="mt-auto border-t border-border bg-card">
       <div className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
           {/* Brand */}
@@ -38,9 +38,9 @@ export default function Footer() {
             <Link
               href="/"
               aria-label="Moxbnb"
-              className="bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-2xl font-bold text-transparent"
+              className="text-2xl font-extrabold tracking-tight text-ink"
             >
-              Moxbnb
+              Mox<span className="text-coral">BNB</span>
             </Link>
             <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-slate-600">
               La plateforme nationale de locations et expériences en Tunisie
@@ -51,7 +51,7 @@ export default function Footer() {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-sky-900 hover:text-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -61,7 +61,7 @@ export default function Footer() {
 
           {/* Explore: real pages, so it works from any route (the old #anchors only worked on the home page) */}
           <nav aria-label={t('footer.quickLinks')}>
-            <h2 className="text-sm font-semibold text-slate-900">{t('footer.quickLinks')}</h2>
+            <h2 className="text-sm font-extrabold text-ink">{t('footer.quickLinks')}</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><Link href="/properties" className={linkCls}>{t('nav.properties')}</Link></li>
               <li><Link href="/student-housing" className={linkCls}>{t('properties.studentHousing')}</Link></li>
@@ -74,20 +74,20 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">{t('footer.contact')}</h2>
+            <h2 className="text-sm font-extrabold text-ink">{t('footer.contact')}</h2>
             <ul className="mt-4 space-y-3 text-sm text-slate-600">
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-sky-900" aria-hidden />
+                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-coral" aria-hidden />
                 <span>Tunis, Tunisie</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 flex-shrink-0 text-sky-900" aria-hidden />
+                <Phone className="h-4 w-4 flex-shrink-0 text-coral" aria-hidden />
                 <a href="tel:+21628653396" className={linkCls} dir="ltr">
                   +216 28 653 396
                 </a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 flex-shrink-0 text-sky-900" aria-hidden />
+                <Mail className="h-4 w-4 flex-shrink-0 text-coral" aria-hidden />
                 <a href="mailto:contact@moxbnb.com" className={linkCls}>
                   contact@moxbnb.com
                 </a>
@@ -97,7 +97,7 @@ export default function Footer() {
 
           {/* Newsletter */}
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">{t('footer.newsletter')}</h2>
+            <h2 className="text-sm font-extrabold text-ink">{t('footer.newsletter')}</h2>
             <p className="mt-4 text-sm leading-relaxed text-slate-600">{t('footer.newsletterText')}</p>
             <form className="mt-4 flex gap-2" onSubmit={handleSubscribe}>
               <label htmlFor="footer-email" className="sr-only">

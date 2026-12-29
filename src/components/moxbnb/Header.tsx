@@ -58,19 +58,21 @@ export default function Header() {
   const fullName = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
 
   const focusRing =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700';
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral';
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
-      <div className="mx-auto max-w-6xl px-4">
+    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-sand/85 backdrop-blur supports-[backdrop-filter]:bg-sand/75">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo (a link, not an <h1>: each page owns its single h1) */}
           <Link
             href="/"
             aria-label="Moxbnb"
-            className={`rounded-md bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-2xl font-bold text-transparent ${focusRing}`}
+            className={`flex items-center gap-2 rounded-md text-[22px] font-extrabold tracking-tight text-ink ${focusRing}`}
           >
-            Moxbnb
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" className="h-8 w-8" />
+            <span>Mox<span className="text-coral">BNB</span></span>
           </Link>
 
           {/* Desktop navigation */}
@@ -84,8 +86,8 @@ export default function Header() {
                   aria-current={active ? 'page' : undefined}
                   className={`rounded-full px-4 py-2 text-sm transition-colors ${focusRing} ${
                     active
-                      ? 'bg-sky-50 font-medium text-sky-900'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-ink font-bold text-white'
+                      : 'font-semibold text-foreground/70 hover:bg-secondary hover:text-foreground'
                   }`}
                 >
                   {label}
@@ -99,7 +101,7 @@ export default function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Langue"
-                className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 ${focusRing}`}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-secondary ${focusRing}`}
               >
                 <Globe className="h-4 w-4" />
                 {language.toUpperCase()}
@@ -109,7 +111,7 @@ export default function Header() {
                   <DropdownMenuItem
                     key={code}
                     onClick={() => handleLanguageChange(code)}
-                    className={language === code ? 'font-medium text-sky-900' : ''}
+                    className={language === code ? 'font-bold text-coral-dark' : ''}
                   >
                     {label}
                   </DropdownMenuItem>
@@ -124,9 +126,9 @@ export default function Header() {
             ) : isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  className={`flex items-center gap-2 rounded-full border border-slate-200 py-1 pe-3 ps-1 hover:bg-slate-50 ${focusRing}`}
+                  className={`flex items-center gap-2 rounded-full border border-border bg-card py-1 pe-3 ps-1 hover:shadow-md ${focusRing}`}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-900 text-xs font-semibold text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-coral text-xs font-bold text-white">
                     {initials}
                   </span>
                   <span className="max-w-[9rem] truncate text-sm font-medium">{fullName}</span>
@@ -166,7 +168,7 @@ export default function Header() {
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button size="sm" className="rounded-full bg-rose-600 hover:bg-rose-700">
+                  <Button size="sm" className="rounded-full bg-coral hover:bg-coral-dark">
                     {t('nav.signup')}
                   </Button>
                 </Link>
@@ -176,7 +178,7 @@ export default function Header() {
 
           {/* Mobile toggle */}
           <button
-            className={`rounded-full p-2 hover:bg-slate-100 md:hidden ${focusRing}`}
+            className={`rounded-full p-2 hover:bg-secondary md:hidden ${focusRing}`}
             onClick={() => setMobileMenuOpen((o) => !o)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -198,7 +200,7 @@ export default function Header() {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={`rounded-xl px-3 py-3 text-sm ${
-                      active ? 'bg-sky-50 font-medium text-sky-900' : 'text-slate-700 hover:bg-slate-100'
+                      active ? 'bg-ink font-bold text-white' : 'text-slate-700 hover:bg-secondary'
                     }`}
                   >
                     {label}
@@ -217,7 +219,7 @@ export default function Header() {
                     onClick={() => handleLanguageChange(code)}
                     aria-pressed={language === code}
                     className={`rounded-full px-3 py-1 text-sm ${
-                      language === code ? 'bg-sky-900 text-white' : 'text-slate-600'
+                      language === code ? 'bg-ink text-white' : 'text-slate-600'
                     }`}
                   >
                     {label}
@@ -238,20 +240,20 @@ export default function Header() {
               ) : isAuthenticated && user ? (
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-3 px-2 pb-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-900 text-xs font-semibold text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-coral text-xs font-bold text-white">
                       {initials}
                     </span>
                     <span className="text-sm font-medium">{fullName}</span>
                   </div>
-                  <Link href="/profile" className="rounded-xl px-3 py-3 text-sm hover:bg-slate-100">
+                  <Link href="/profile" className="rounded-xl px-3 py-3 text-sm hover:bg-secondary">
                     Mon Profil
                   </Link>
                   {user.role === 'CLIENT' && (
-                    <Link href="/bookings" className="rounded-xl px-3 py-3 text-sm hover:bg-slate-100">
+                    <Link href="/bookings" className="rounded-xl px-3 py-3 text-sm hover:bg-secondary">
                       Mes Réservations
                     </Link>
                   )}
-                  <Link href="/messages" className="rounded-xl px-3 py-3 text-sm hover:bg-slate-100">
+                  <Link href="/messages" className="rounded-xl px-3 py-3 text-sm hover:bg-secondary">
                     Messages
                   </Link>
                   <button
@@ -270,7 +272,7 @@ export default function Header() {
                     </Button>
                   </Link>
                   <Link href="/signup" className="block">
-                    <Button className="w-full rounded-full bg-rose-600 hover:bg-rose-700">
+                    <Button className="w-full rounded-full bg-coral hover:bg-coral-dark">
                       {t('nav.signup')}
                     </Button>
                   </Link>

@@ -8,6 +8,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { ListingCard, type ListingCardProps } from './listing-kit';
@@ -92,21 +93,22 @@ export default function FeaturedSection<T extends { _id: string }>({
   return (
     <section
       id={id}
-      className={`py-16 md:py-20 ${tone === 'tint' ? 'border-y bg-sky-50/60' : 'bg-white'}`}
+      className={`py-10 md:py-14 ${tone === 'tint' ? 'bg-white' : ''}`}
     >
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-balance md:text-[28px]">
               {title}
             </h2>
-            <p className="mt-2 max-w-[52ch] text-slate-600">{subtitle}</p>
+            <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{subtitle}</p>
           </div>
           <Link
             href={href}
-            className="inline-flex flex-shrink-0 items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
+            className="group inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
           >
             {seeAll}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
@@ -115,10 +117,10 @@ export default function FeaturedSection<T extends { _id: string }>({
             {Array.from({ length: limit }).map((_, i) => (
               <Slot key={i}>
                 <div className="animate-pulse">
-                  <div className="aspect-[4/3] rounded-2xl bg-slate-200/70" />
-                  <div className="mt-3 h-4 w-2/3 rounded bg-slate-200/70" />
-                  <div className="mt-2 h-3 w-1/3 rounded bg-slate-200/70" />
-                  <div className="mt-3 h-5 w-24 rounded bg-slate-200/70" />
+                  <div className="aspect-[4/3] rounded-3xl bg-secondary" />
+                  <div className="mt-3 h-4 w-2/3 rounded bg-secondary" />
+                  <div className="mt-2 h-3 w-1/3 rounded bg-secondary" />
+                  <div className="mt-3 h-5 w-24 rounded bg-secondary" />
                 </div>
               </Slot>
             ))}

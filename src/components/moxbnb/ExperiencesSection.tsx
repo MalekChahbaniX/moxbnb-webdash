@@ -3,6 +3,7 @@
 import { Clock, Users } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import FeaturedSection, { reviewsCount }  from './FeaturedSection';
+import { categoryLabel, formatDuration } from '@/lib/offerLabels';
 
 interface Experience {
   _id: string;
@@ -29,15 +30,15 @@ export default function ExperiencesSection() {
       limit={4}
       cols={4}
       href="/experiences"
-      seeAll="Voir toutes les expériences"
+      seeAll="Voir tout"
       emptyText="Aucune expérience disponible pour le moment"
       toCard={(e) => ({
         image: e.images?.[0] || '/api/placeholder/400/300',
         title: e.title,
-        badge: e.category,
+        badge: categoryLabel(e.category),
         subtitle: `Avec ${e.host?.name || 'un hôte local'}`,
         meta: [
-          ...(e.duration ? [{ icon: Clock, text: e.duration }] : []),
+          ...(e.duration ? [{ icon: Clock, text: formatDuration(e.duration) }] : []),
           ...(e.maxGuests ? [{ icon: Users, text: `Max ${e.maxGuests}` }] : []),
         ],
         price: e.price,

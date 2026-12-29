@@ -232,7 +232,7 @@ export default function ServicesPage() {
             price: Number(service.price) || 0,
             rating: Number(service.rating) || 0,
             reviews: Number(service.reviewsCount) || 0,
-            available: Boolean(service.isAvailable ?? service.available),
+            available: (service.isAvailable ?? service.available) !== false,
             image: service.images?.[0] || FALLBACK_IMAGE,
           }))
         );

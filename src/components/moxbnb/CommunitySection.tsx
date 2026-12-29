@@ -27,23 +27,23 @@ const features = [
 
 export default function CommunitySection() {
   return (
-    <section className="bg-white">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <section>
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-10 md:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-4xl">
             Une communauté basée sur la confiance
           </h2>
-          <p className="mt-4 max-w-[45ch] text-slate-600">
-            Moxbnb connecte des voyageurs et des hôtes dans toute la Tunisie.
+          <p className="mt-4 max-w-[45ch] text-muted-foreground">
+            MoxBNB connecte des voyageurs et des hôtes dans toute la Tunisie.
           </p>
         </div>
 
-        <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <dl className="grid gap-4 sm:grid-cols-2">
           {features.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="border-t border-slate-200 pt-5">
-              <Icon className="h-6 w-6 text-sky-900" aria-hidden />
-              <dt className="mt-3 font-semibold">{title}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-slate-600">{description}</dd>
+            <div key={title} className="rounded-3xl border border-border bg-card p-5">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-coral-soft"><Icon className="h-5 w-5 text-coral" aria-hidden /></span>
+              <dt className="mt-4 font-extrabold">{title}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</dd>
             </div>
           ))}
         </dl>

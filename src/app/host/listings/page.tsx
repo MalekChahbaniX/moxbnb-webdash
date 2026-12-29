@@ -102,7 +102,7 @@ export default function HostListingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -110,7 +110,7 @@ export default function HostListingsPage() {
             <p className="text-gray-600">Gérez toutes vos annonces immobilières</p>
           </div>
           <Link href="/host/listings/new">
-            <Button className="bg-rose-600 hover:bg-rose-700">
+            <Button className="bg-coral hover:bg-coral-dark">
               <Plus className="mr-2 h-4 w-4" />
               Ajouter une Propriété
             </Button>

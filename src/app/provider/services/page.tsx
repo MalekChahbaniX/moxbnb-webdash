@@ -108,7 +108,7 @@ export default function ProviderServicesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -117,7 +117,7 @@ export default function ProviderServicesPage() {
             <p className="text-gray-600">Gérez toutes vos offres de services</p>
           </div>
           <Link href="/provider/services/new">
-            <Button className="bg-blue-600 hover:bg-blue-700">
+            <Button className="bg-ink text-white hover:bg-ink/85">
               <Plus className="mr-2 h-4 w-4" />
               Ajouter un Service
             </Button>

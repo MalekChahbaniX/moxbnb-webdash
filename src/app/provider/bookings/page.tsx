@@ -70,7 +70,7 @@ export default function ProviderBookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Réservations</h1>
@@ -220,7 +220,7 @@ export default function ProviderBookingsPage() {
                     {booking.status === 'confirmed' && (
                       <Button 
                         onClick={() => handleStatusChange(booking.id, 'completed')}
-                        className="bg-blue-600 hover:bg-blue-700"
+                        className="bg-ink text-white hover:bg-ink/85"
                       >
                         Marquer comme complétée
                       </Button>

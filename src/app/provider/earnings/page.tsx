@@ -33,7 +33,7 @@ export default function ProviderEarningsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="animate-pulse space-y-4">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-32 bg-gray-200 rounded-lg" />
@@ -45,7 +45,7 @@ export default function ProviderEarningsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="text-center text-red-500 py-8">
           {error}
         </div>
@@ -55,7 +55,7 @@ export default function ProviderEarningsPage() {
 
   if (!earnings) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="text-center text-gray-500 py-8">
           No earnings data available
         </div>
@@ -64,7 +64,7 @@ export default function ProviderEarningsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -98,7 +98,7 @@ export default function ProviderEarningsPage() {
             onClick={() => setSelectedTab('overview')}
             className={`pb-2 px-1 ${
               selectedTab === 'overview' 
-                ? 'border-b-2 border-blue-500 text-blue-600' 
+                ? 'border-b-2 border-coral text-coral-dark' 
                 : 'border-b-2 border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -108,7 +108,7 @@ export default function ProviderEarningsPage() {
             onClick={() => setSelectedTab('transactions')}
             className={`pb-2 px-1 ${
               selectedTab === 'transactions' 
-                ? 'border-b-2 border-blue-500 text-blue-600' 
+                ? 'border-b-2 border-coral text-coral-dark' 
                 : 'border-b-2 border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >

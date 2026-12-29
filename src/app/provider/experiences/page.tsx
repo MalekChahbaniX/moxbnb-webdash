@@ -113,7 +113,7 @@ export default function ProviderExperiencesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -122,7 +122,7 @@ export default function ProviderExperiencesPage() {
             <p className="text-gray-600">Gérez toutes vos offres d'expériences</p>
           </div>
           <Link href="/provider/experiences/new">
-            <Button className="bg-rose-600 hover:bg-rose-700">
+            <Button className="bg-coral hover:bg-coral-dark">
               <Plus className="mr-2 h-4 w-4" />
               Ajouter une Expérience
             </Button>
@@ -280,7 +280,7 @@ export default function ProviderExperiencesPage() {
               }
             </p>
             <Link href="/provider/experiences/new">
-              <Button className="bg-rose-600 hover:bg-rose-700">
+              <Button className="bg-coral hover:bg-coral-dark">
                 <Plus className="mr-2 h-4 w-4" />
                 Ajouter une Expérience
               </Button>

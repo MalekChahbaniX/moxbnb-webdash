@@ -205,7 +205,7 @@ export default function NewListingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center mb-4">
@@ -560,7 +560,7 @@ export default function NewListingPage() {
           </Link>
           <Button
             type="submit"
-            className="bg-rose-600 hover:bg-rose-700"
+            className="bg-coral hover:bg-coral-dark"
             disabled={loading}
           >
             {loading ? (

@@ -77,7 +77,7 @@ export default function HostBookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Réservations</h1>
         <p className="text-gray-600">Gérez toutes les réservations de vos propriétés</p>
@@ -234,7 +234,7 @@ export default function HostBookingsPage() {
                         <Button
                           disabled={updatingId === booking.id}
                           onClick={() => patchStatus(booking.id, 'completed')}
-                          className="bg-blue-600 hover:bg-blue-700"
+                          className="bg-ink text-white hover:bg-ink/85"
                         >
                           Marquer comme complétée
                         </Button>

@@ -178,7 +178,7 @@ export default function HostListingEditPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" className="bg-rose-600 hover:bg-rose-700" disabled={saving}>
+            <Button type="submit" className="bg-coral hover:bg-coral-dark" disabled={saving}>
               {saving ? 'Enregistrement…' : 'Enregistrer'}
             </Button>
           </CardContent>

@@ -32,7 +32,7 @@ export default function ProviderAnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="animate-pulse space-y-4">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-32 bg-gray-200 rounded-lg" />
@@ -44,7 +44,7 @@ export default function ProviderAnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="text-center text-red-500 py-8">
           {error}
         </div>
@@ -54,7 +54,7 @@ export default function ProviderAnalyticsPage() {
 
   if (!analytics) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
         <div className="text-center text-gray-500 py-8">
           No analytics data available
         </div>
@@ -63,7 +63,7 @@ export default function ProviderAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -228,7 +228,7 @@ export default function ProviderAnalyticsPage() {
                 <p className="text-sm text-gray-600">Revenus ce mois</p>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">
+                <div className="text-2xl font-bold text-coral">
                   {analytics.topPerformingService?.bookings || 0}
                 </div>
                 <p className="text-sm text-gray-600">Réservations</p>

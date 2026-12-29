@@ -108,7 +108,7 @@ export default function HostAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -244,7 +244,7 @@ export default function HostAnalyticsPage() {
                 <p className="text-sm text-gray-600">Revenus cumulés</p>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{top.bookings}</div>
+                <div className="text-2xl font-bold text-coral">{top.bookings}</div>
                 <p className="text-sm text-gray-600">Réservations</p>
               </div>
               <div className="text-center">

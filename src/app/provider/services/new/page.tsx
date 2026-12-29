@@ -110,7 +110,7 @@ export default function NewServicePage() {
           crossOrigin="anonymous"
         />
       </Head>
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center mb-4">
@@ -343,7 +343,7 @@ export default function NewServicePage() {
               Annuler
             </Button>
           </Link>
-          <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+          <Button type="submit" className="bg-ink text-white hover:bg-ink/85">
             <Save className="mr-2 h-4 w-4" />
             Créer le Service
           </Button>

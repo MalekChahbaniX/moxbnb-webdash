@@ -118,7 +118,7 @@ export default function HostMessagesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Messages</h1>
         <p className="text-gray-600">Communiquez avec vos clients</p>
@@ -303,7 +303,7 @@ export default function HostMessagesPage() {
                   <Button
                     onClick={handleSendMessage}
                     disabled={sending}
-                    className="bg-rose-600 hover:bg-rose-700 self-end"
+                    className="bg-coral hover:bg-coral-dark self-end"
                   >
                     <Send className="h-4 w-4" />
                   </Button>

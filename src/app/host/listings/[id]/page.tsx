@@ -83,7 +83,7 @@ export default function HostListingDetailPage() {
           </Button>
         </Link>
         <Link href={`/host/listings/${id}/edit`}>
-          <Button className="bg-rose-600 hover:bg-rose-700">Modifier</Button>
+          <Button className="bg-coral hover:bg-coral-dark">Modifier</Button>
         </Link>
       </div>
 

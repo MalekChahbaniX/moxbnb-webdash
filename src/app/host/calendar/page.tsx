@@ -85,7 +85,7 @@ export default function HostCalendarPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>

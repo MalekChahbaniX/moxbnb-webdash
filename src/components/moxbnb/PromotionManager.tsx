@@ -49,8 +49,38 @@ const toLocalDateTime = (value?: string) => {
 };
 
 function getErrorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Une erreur est survenue. Veuillez réessayer.';
+  // The API explains the refusal in response.data; axios's own message is only "status code 400".
+  const data = (error as any)?.response?.data;
+  return data?.error || data?.message || (error instanceof Error ? error.message : '') || 'Une erreur est survenue. Veuillez réessayer.';
 }
+
+type PromoState = 'none' | 'live' | 'scheduled' | 'ended' | 'paused';
+
+/** Where a promotion stands today: an expired one no longer applies. */
+function promoState(offer: Offer): PromoState {
+  if (!(offer.promotionPercent > 0)) return 'none';
+  if (offer.promotionStatus === 'SUSPENDED') return 'paused';
+  const now = Date.now();
+  if (offer.promotionEndDate && new Date(offer.promotionEndDate).getTime() < now) return 'ended';
+  if (offer.promotionStartDate && new Date(offer.promotionStartDate).getTime() > now) return 'scheduled';
+  return 'live';
+}
+
+const STATE_BADGE: Record<Exclude<PromoState, 'none'>, { label: string; cls: string }> = {
+  live: { label: 'En cours', cls: 'bg-green-soft text-green-800' },
+  scheduled: { label: 'Programmée', cls: 'bg-blue-50 text-blue-800' },
+  ended: { label: 'Terminée', cls: 'bg-secondary text-foreground/60' },
+  paused: { label: 'Suspendue', cls: 'bg-amber-50 text-amber-800' },
+};
+
+const shortDate = (v?: string) => (v ? new Date(v).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '') : '');
+
+/** Default period of a new promotion: from now, for a week. */
+const defaultRange = () => {
+  const start = new Date();
+  const end = new Date(start.getTime() + 7 * 86400000);
+  return { start: toLocalDateTime(start.toISOString()), end: toLocalDateTime(end.toISOString()) };
+};
 
 export default function PromotionManager({ admin = false }: { admin?: boolean }) {
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -61,6 +91,7 @@ export default function PromotionManager({ admin = false }: { admin?: boolean })
   const [notice, setNotice] = useState('');
   const [editingOffer, setEditingOffer] = useState<string | null>(null);
   const [editingCode, setEditingCode] = useState<PromoCode | null>(null);
+  const [filter, setFilter] = useState<'all' | 'live' | 'scheduled' | 'none'>('all');
   const [codeForm, setCodeForm] = useState({
     code: '',
     description: '',
@@ -214,86 +245,139 @@ export default function PromotionManager({ admin = false }: { admin?: boolean })
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <div className="rounded-3xl bg-gradient-to-br from-sky-950 via-sky-900 to-indigo-900 px-6 py-8 text-white shadow-lg sm:px-9">
-        <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white/10 p-3"><BadgePercent className="h-7 w-7" aria-hidden /></div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-200">Moxbnb · Marketing</p>
-            <h1 className="mt-2 text-3xl font-bold">{admin ? 'Promotions et coupons' : 'Mes promotions'}</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-sky-100">
-              {admin
-                ? 'Supervisez les remises proposées par les hôtes et prestataires, et gérez les codes promotionnels globaux.'
-                : 'Planifiez des remises sur vos offres. Elles apparaissent sur le site et dans l’application pendant leur période de validité.'}
-            </p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold md:text-[34px]">{admin ? 'Promotions et coupons' : 'Promotions'}</h1>
+          <p className="mt-1 max-w-2xl text-muted-foreground">
+            {admin
+              ? 'Supervisez les remises proposées par les hôtes et prestataires, et gérez les codes promotionnels globaux.'
+              : 'Planifiez des remises sur vos offres. Elles apparaissent sur le site et dans l’application pendant leur période de validité.'}
+          </p>
         </div>
       </div>
 
-      {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
-      {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
+      {!loading && offers.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            { label: 'Promotions en cours', value: offers.filter((o) => promoState(o) === 'live').length, tint: '#12A150' },
+            { label: 'Programmées', value: offers.filter((o) => promoState(o) === 'scheduled').length, tint: '#2563EB' },
+            { label: 'Meilleure remise active', value: `${Math.max(0, ...offers.filter((o) => promoState(o) === 'live').map((o) => o.promotionPercent))} %`, tint: '#FF385C' },
+            { label: 'Offres sans promotion', value: offers.filter((o) => ['none', 'ended'].includes(promoState(o))).length, tint: '#6B7280' },
+          ].map((t) => (
+            <div key={t.label} className="rounded-3xl border border-border bg-card p-4">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl" style={{ backgroundColor: `${t.tint}18` }}>
+                <BadgePercent className="h-5 w-5" style={{ color: t.tint }} />
+              </span>
+              <span className="mt-3 block text-2xl font-extrabold">{t.value}</span>
+              <span className="block text-sm font-semibold text-muted-foreground">{t.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">{error}</div>}
+      {notice && <div role="status" className="rounded-2xl border border-green-200 bg-green-soft p-4 text-sm font-semibold text-green-800">{notice}</div>}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{admin ? 'Promotions sur les offres' : 'Offres disponibles à promouvoir'}</h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <h2 className="text-xl font-extrabold">{admin ? 'Promotions sur les offres' : 'Vos offres'}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               {admin ? 'Vous pouvez suspendre ou retirer une remise, quelle que soit son origine.' : 'Chaque réduction est rattachée à une annonce, une expérience ou un service.'}
             </p>
           </div>
-          <span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-900">{offers.length} offres</span>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Filtre">
+            {([
+              ['all', 'Toutes'],
+              ['live', 'En cours'],
+              ['scheduled', 'Programmées'],
+              ['none', 'Sans promotion'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={filter === key}
+                onClick={() => setFilter(key)}
+                className={`inline-flex flex-shrink-0 items-center rounded-full border px-4 py-2 text-sm font-bold transition-colors ${filter === key ? 'border-ink bg-ink text-white' : 'border-border bg-card text-foreground/80 hover:border-ink/40'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12"><LoaderCircle className="h-7 w-7 animate-spin text-sky-800" /></div>
+          <div className="flex justify-center py-12"><LoaderCircle className="h-7 w-7 animate-spin text-coral" /></div>
         ) : offers.length === 0 ? (
-          <Card><CardContent className="py-12 text-center text-sm text-slate-600">Aucune offre n’est disponible pour le moment.</CardContent></Card>
+          <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center text-sm font-medium text-muted-foreground">Aucune offre n’est disponible pour le moment. Publiez une offre pour pouvoir la mettre en promotion.</div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
-            {offers.map((offer) => {
+            {offers
+              .filter((o) => filter === 'all' || (filter === 'none' ? ['none', 'ended'].includes(promoState(o)) : promoState(o) === filter))
+              .map((offer) => {
               const isEditing = editingOffer === `${offer.type}:${offer.id}`;
               const hasPromotion = offer.promotionPercent > 0;
+              const state = promoState(offer);
+              const range = hasPromotion && state !== 'ended' ? { start: toLocalDateTime(offer.promotionStartDate), end: toLocalDateTime(offer.promotionEndDate) } : defaultRange();
               return (
-                <Card key={`${offer.type}:${offer.id}`} className="overflow-hidden">
+                <div key={`${offer.type}:${offer.id}`} className="overflow-hidden rounded-3xl border border-border bg-card">
                   <div className="flex gap-4 p-5">
                     {offer.image ? (
-                      <img src={offer.image} alt="" className="h-24 w-28 rounded-xl object-cover" />
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={offer.image} alt="" className="h-24 w-28 flex-shrink-0 rounded-2xl object-cover" />
                     ) : (
-                      <div className="flex h-24 w-28 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Tag className="h-7 w-7" /></div>
+                      <div className="flex h-24 w-28 flex-shrink-0 items-center justify-center rounded-2xl bg-secondary text-muted-foreground"><Tag className="h-7 w-7" /></div>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{typeLabels[offer.type]}</span>
-                        {hasPromotion && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${offer.promotionStatus === 'SUSPENDED' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>{offer.promotionStatus === 'SUSPENDED' ? 'Suspendue' : `${offer.promotionPercent}% de remise`}</span>}
+                        <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{typeLabels[offer.type]}</span>
+                        {state !== 'none' && <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${STATE_BADGE[state].cls}`}>{STATE_BADGE[state].label}</span>}
                       </div>
-                      <h3 className="mt-2 truncate font-semibold text-slate-900">{offer.title}</h3>
-                      <p className="mt-1 text-sm text-slate-600">{offer.price} {offer.currency}{offer.city ? ` · ${offer.city}` : ''}</p>
-                      {admin && offer.ownerName && <p className="mt-1 text-xs text-slate-500">Propriétaire : {offer.ownerName}</p>}
+                      <h3 className="mt-1 truncate text-lg font-extrabold">{offer.title}</h3>
+                      <p className="mt-0.5 text-sm">
+                        {state === 'live' || state === 'scheduled' ? (
+                          <>
+                            <span className="font-extrabold text-coral-dark">{Math.round(offer.price * (1 - offer.promotionPercent / 100))} {offer.currency}</span>
+                            <span className="ms-1.5 text-muted-foreground line-through">{offer.price} {offer.currency}</span>
+                            <span className="ms-1.5 rounded-full bg-coral px-1.5 py-0.5 text-xs font-extrabold text-white">-{offer.promotionPercent} %</span>
+                          </>
+                        ) : (
+                          <span className="font-extrabold">{offer.price} {offer.currency}</span>
+                        )}
+                        {offer.city && <span className="text-muted-foreground"> · {offer.city}</span>}
+                      </p>
+                      {hasPromotion && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                          <CalendarClock className="h-3.5 w-3.5" /> {shortDate(offer.promotionStartDate)} → {shortDate(offer.promotionEndDate)}
+                        </p>
+                      )}
+                      {admin && offer.ownerName && <p className="mt-1 text-xs text-muted-foreground">Propriétaire : {offer.ownerName}</p>}
                     </div>
                   </div>
                   {isEditing ? (
-                    <form onSubmit={(event) => saveOffer(event, offer)} className="space-y-4 border-t bg-slate-50 p-5">
+                    <form onSubmit={(event) => saveOffer(event, offer)} className="space-y-4 border-t border-border bg-sand p-5">
                       <div className="grid gap-4 sm:grid-cols-3">
                         <div className="space-y-2"><Label htmlFor={`percent-${offer.id}`}>Remise (%)</Label><Input id={`percent-${offer.id}`} name="percent" type="number" min="1" max="90" defaultValue={offer.promotionPercent || 10} required /></div>
-                        <div className="space-y-2"><Label htmlFor={`starts-${offer.id}`}>Début</Label><Input id={`starts-${offer.id}`} name="startsAt" type="datetime-local" defaultValue={toLocalDateTime(offer.promotionStartDate)} required /></div>
-                        <div className="space-y-2"><Label htmlFor={`ends-${offer.id}`}>Fin</Label><Input id={`ends-${offer.id}`} name="endsAt" type="datetime-local" defaultValue={toLocalDateTime(offer.promotionEndDate)} required /></div>
+                        <div className="space-y-2"><Label htmlFor={`starts-${offer.id}`}>Début</Label><Input id={`starts-${offer.id}`} name="startsAt" type="datetime-local" defaultValue={range.start} required /></div>
+                        <div className="space-y-2"><Label htmlFor={`ends-${offer.id}`}>Fin</Label><Input id={`ends-${offer.id}`} name="endsAt" type="datetime-local" defaultValue={range.end} required /></div>
                       </div>
-                      <div className="flex gap-2"><Button type="submit" disabled={saving}><Check className="mr-2 h-4 w-4" />Enregistrer</Button><Button type="button" variant="outline" onClick={() => setEditingOffer(null)}><X className="mr-2 h-4 w-4" />Annuler</Button></div>
+                      <div className="flex gap-2"><Button type="submit" disabled={saving} className="rounded-full bg-coral hover:bg-coral-dark"><Check className="mr-2 h-4 w-4" />Enregistrer</Button><Button type="button" variant="outline" className="rounded-full" onClick={() => setEditingOffer(null)}><X className="mr-2 h-4 w-4" />Annuler</Button></div>
                     </form>
                   ) : (
-                    <div className="flex flex-wrap gap-2 border-t bg-slate-50 p-4">
-                      <Button size="sm" onClick={() => { setNotice(''); setEditingOffer(`${offer.type}:${offer.id}`); }}><Pencil className="mr-2 h-4 w-4" />{hasPromotion ? 'Modifier' : 'Créer une promotion'}</Button>
+                    <div className="flex flex-wrap gap-2 border-t border-border p-4">
+                      <Button size="sm" className="rounded-full bg-ink text-white hover:bg-ink/85" onClick={() => { setNotice(''); setEditingOffer(`${offer.type}:${offer.id}`); }}><Pencil className="mr-2 h-4 w-4" />{hasPromotion && state !== 'ended' ? 'Modifier' : 'Créer une promotion'}</Button>
                       {hasPromotion && (
                         <>
-                          <Button size="sm" variant="outline" disabled={saving} onClick={() => updateOfferStatus(offer, offer.promotionStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}>
+                          {state !== 'ended' && <Button size="sm" variant="outline" className="rounded-full" disabled={saving} onClick={() => updateOfferStatus(offer, offer.promotionStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}>
                             {offer.promotionStatus === 'SUSPENDED' ? <Play className="mr-2 h-4 w-4" /> : <Pause className="mr-2 h-4 w-4" />}
                             {offer.promotionStatus === 'SUSPENDED' ? 'Réactiver' : 'Suspendre'}
-                          </Button>
-                          <Button size="sm" variant="outline" disabled={saving} onClick={() => updateOfferStatus(offer, undefined, true)}><Trash2 className="mr-2 h-4 w-4" />Retirer</Button>
+                          </Button>}
+                          <Button size="sm" variant="outline" className="rounded-full" disabled={saving} onClick={() => updateOfferStatus(offer, undefined, true)}><Trash2 className="mr-2 h-4 w-4" />Retirer</Button>
                         </>
                       )}
                     </div>
                   )}
-                </Card>
+                </div>
               );
             })}
           </div>
@@ -301,10 +385,10 @@ export default function PromotionManager({ admin = false }: { admin?: boolean })
       </section>
 
       {admin && (
-        <section className="space-y-4 border-t border-slate-200 pt-8">
+        <section className="space-y-4 border-t border-border pt-8">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Codes promotionnels globaux</h2>
-            <p className="mt-1 text-sm text-slate-600">Codes en pourcentage, non cumulables avec les remises affichées sur les offres, limités à une utilisation par client.</p>
+            <h2 className="text-xl font-bold ">Codes promotionnels globaux</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Codes en pourcentage, non cumulables avec les remises affichées sur les offres, limités à une utilisation par client.</p>
           </div>
 
           <Card>
@@ -325,8 +409,8 @@ export default function PromotionManager({ admin = false }: { admin?: boolean })
             </CardContent>
           </Card>
 
-          {loading ? <div className="flex justify-center py-8"><LoaderCircle className="h-7 w-7 animate-spin text-sky-800" /></div> : codes.length === 0 ? (
-            <Card><CardContent className="py-10 text-center text-sm text-slate-600">Aucun code promotionnel créé.</CardContent></Card>
+          {loading ? <div className="flex justify-center py-8"><LoaderCircle className="h-7 w-7 animate-spin text-coral" /></div> : codes.length === 0 ? (
+            <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Aucun code promotionnel créé.</CardContent></Card>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {codes.map((code) => (
@@ -334,8 +418,8 @@ export default function PromotionManager({ admin = false }: { admin?: boolean })
                   <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex items-center gap-2"><span className="font-mono text-lg font-bold tracking-wider">{code.code}</span><span className={`rounded-full px-2 py-1 text-xs font-semibold ${code.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{code.status === 'ACTIVE' ? 'Actif' : 'Suspendu'}</span></div>
-                      <p className="mt-1 text-sm text-slate-600">{code.percent}% · {code.redemptionCount}{code.maxRedemptions ? ` / ${code.maxRedemptions}` : ''} utilisations</p>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><CalendarClock className="h-3.5 w-3.5" />{new Date(code.startsAt).toLocaleDateString('fr-FR')} – {new Date(code.endsAt).toLocaleDateString('fr-FR')}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{code.percent}% · {code.redemptionCount}{code.maxRedemptions ? ` / ${code.maxRedemptions}` : ''} utilisations</p>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><CalendarClock className="h-3.5 w-3.5" />{new Date(code.startsAt).toLocaleDateString('fr-FR')} – {new Date(code.endsAt).toLocaleDateString('fr-FR')}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="outline" onClick={() => startEditCode(code)}><Pencil className="mr-1 h-4 w-4" />Modifier</Button>

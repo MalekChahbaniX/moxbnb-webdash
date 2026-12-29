@@ -17,6 +17,7 @@ export type Booking = {
   id: string;
   status: string;
   kind: 'listing' | 'experience' | 'service';
+  offerId?: string;
   title: string;
   image?: string;
   price: number;
@@ -42,6 +43,7 @@ export function toBooking(raw: any): Booking {
     id: String(raw?._id ?? raw?.id ?? ''),
     status: String(raw?.status || 'pending').toLowerCase(),
     kind: raw?.listingId ? 'listing' : raw?.experienceId ? 'experience' : 'service',
+    offerId: offer?._id ? String(offer._id) : typeof (raw?.listingId || raw?.experienceId || raw?.serviceId) === 'string' ? String(raw.listingId || raw.experienceId || raw.serviceId) : undefined,
     title: offer?.title || 'Réservation',
     image: Array.isArray(offer?.images) ? offer.images[0] : undefined,
     price: Number(raw?.totalPrice) || 0,
